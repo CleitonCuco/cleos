@@ -58,7 +58,23 @@ dw 0xaa55
 stage2:
   mov si,msg_stage2
   call print_string
-  jmp enter_protected_mode
+  
+  mov ax,0x1000
+  mov es,ax
+  xor bx,bx
+
+  mov ah,0x02
+  mov al,1 
+  mov ch,0
+  mov cl,STAGE2_SECTORS+2 
+  mov dh,0 
+  mov dl,[boot_drive]
+  int 0x13
+  jnc .ok
+  jmp disk_error
+
+  .ok:
+     jmp enter_protected_mode
 
 
 
@@ -130,9 +146,7 @@ protected_mode:
    mov byte [0xb8000], 'x'
    mov byte [0xb8001], 0x0f
    
-   .hang:
-      hlt
-      jmp .hang
+   jmp 0x10000
 
 
 
